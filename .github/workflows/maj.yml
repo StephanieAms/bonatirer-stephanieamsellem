@@ -4,7 +4,7 @@ permissions:
   contents: write
 env:
   GENERATE_CV: '1'
-  FETCH_URL: 'https://bonatirerstephanieamsellemportefolio.netlify.app/'
+  FETCH_URL: ''
 jobs:
   fix:
     runs-on: ubuntu-latest
@@ -15,8 +15,22 @@ jobs:
           curl -s https://raw.githubusercontent.com/StephanieAms/portfolio-stephanieamsellem/main/.github/workflows/maj.yml > /tmp/maj.yml
           sed -n "/<<'PY'/,/^          PY$/p" /tmp/maj.yml | sed '1d;$d;s/^          //' > /tmp/fix.py
           python3 /tmp/fix.py
+          python3 - <<'PY'
+          import re,pathlib,urllib.request,urllib.parse
+          base='https://bonatirerportefoliostephanieamsellem.netlify.app/'
+          s=pathlib.Path('index.html').read_text(encoding='utf-8')
+          s=s.replace('Autre projet : , ','').replace('Autre projet : ,','')
+          pathlib.Path('index.html').write_text(s,encoding='utf-8')
+          for u in sorted(set(re.findall(r'(?:src|href)="([^"]+)"',s))):
+              if u.startswith(('http','mailto:','#','data:')): continue
+              p=pathlib.Path(urllib.parse.unquote(u.split('?')[0]))
+              if p.suffix.lower() in ('.jpg','.jpeg','.png','.webp','.mp3','.mp4','.css','.js') and not p.exists():
+                  p.parent.mkdir(parents=True,exist_ok=True)
+                  try: p.write_bytes(urllib.request.urlopen(base+u).read())
+                  except Exception as e: print('asset',u,e)
+          PY
       - run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add -A
-          git diff --cached --quiet || (git commit -m 'Import et corrections Bon a tirer' && git push)
+          git diff --cached --quiet || (git commit -m 'Images et pied de page Bon a tirer' && git push)
