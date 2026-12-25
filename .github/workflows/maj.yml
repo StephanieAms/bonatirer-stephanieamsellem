@@ -24,7 +24,7 @@ jobs:
           for u in sorted(set(re.findall(r'(?:src|href)="([^"]+)"',s))):
               if u.startswith(('http','mailto:','#','data:')): continue
               p=pathlib.Path(urllib.parse.unquote(u.split('?')[0]))
-              if p.suffix.lower() in ('.jpg','.jpeg','.png','.webp','.mp3','.mp4','.css','.js') and not p.exists():
+              if p.suffix.lower() in ('.jpg','.jpeg','.png','.webp','.mp3','.mp4','.css','.js','.pptx','.pdf','.zip','.svg','.gif') and not p.exists():
                   p.parent.mkdir(parents=True,exist_ok=True)
                   try: p.write_bytes(urllib.request.urlopen(base+u).read())
                   except Exception as e: print('asset',u,e)
